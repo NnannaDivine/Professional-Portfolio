@@ -4,12 +4,48 @@ import './styles.css'
 
 const GITHUB_USERNAME = 'NnannaDivine'
 const PORTFOLIO_REPOSITORY = 'Professional-Portfolio'
+const FALLBACK_PROJECTS = [
+  {
+    id: 'primeor-solutions',
+    name: 'Primeor-Solutions-Internship-Project',
+    description: 'An end-to-end data analytics project using Excel, SQL Server and Power BI.',
+    language: null,
+    topics: [],
+    updated_at: '2026-12-13T22:16:57Z',
+    html_url: 'https://github.com/NnannaDivine/Primeor-Solutions-Internship-Project',
+  },
+  {
+    id: 'retail-sales-analysis',
+    name: 'Retail-Sales-Analysis',
+    description: 'First portfolio-ready project.',
+    language: 'TSQL',
+    topics: [],
+    updated_at: '2026-12-08T08:39:06Z',
+    html_url: 'https://github.com/NnannaDivine/Retail-Sales-Analysis',
+  },
+  {
+    id: 'market-basket-analysis',
+    name: 'Market-Basket-Analysis',
+    description: 'A machine learning project for market basket analysis using Streamlit and Python.',
+    language: 'Jupyter Notebook',
+    topics: [],
+    updated_at: '2026-11-25T14:45:51Z',
+    html_url: 'https://github.com/NnannaDivine/Market-Basket-Analysis',
+  },
+]
 
 const skills = [
   ['Data & BI', 'Python, SQL, Excel, Power BI, Pandas, NumPy'],
   ['Machine Learning', 'Scikit-learn, PyTorch, TensorFlow, MLflow'],
   ['Backend & Apps', 'FastAPI, Streamlit, HTML, CSS, JavaScript'],
   ['Workflow', 'Git, Linux, VS Code, SQL Server, Google Colab'],
+]
+
+const milestones = [
+  ['3 Million Technical Talent (3MTT)', 'Fellow · 2026'],
+  ['RAD5 Tech Hub', 'Data Analytics Training · 2026'],
+  ['freeCodeCamp', 'Python Certification · 5 projects completed'],
+  ['Analytics & ML Internships', 'Healthcare BI reporting and ML workflows'],
 ]
 
 function ArrowIcon() {
@@ -53,7 +89,8 @@ function App() {
       setProjectsState(latestProjects.length ? 'ready' : 'empty')
     } catch (error) {
       if (error.name !== 'AbortError') {
-        setProjectsState('error')
+        setProjects(FALLBACK_PROJECTS)
+        setProjectsState('stale')
       }
     }
   }, [])
@@ -63,6 +100,27 @@ function App() {
     loadProjects(controller.signal)
     return () => controller.abort()
   }, [loadProjects])
+
+  useEffect(() => {
+    if (!('IntersectionObserver' in window)) return undefined
+
+    document.body.classList.add('motion-ready')
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          currentObserver.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.12 })
+    const elements = document.querySelectorAll('[data-reveal]')
+    elements.forEach((element) => observer.observe(element))
+
+    return () => {
+      observer.disconnect()
+      document.body.classList.remove('motion-ready')
+    }
+  }, [])
 
   return (
     <>
@@ -77,6 +135,7 @@ function App() {
           <div className="nav-links">
             <a href="#about">About</a>
             <a href="#work">Work</a>
+            <a href="#background">Background</a>
             <a href="#skills">Skills</a>
             <a href="#contact">Contact</a>
           </div>
@@ -87,7 +146,7 @@ function App() {
       <main id="top">
         <section className="hero">
           <div className="hero-grid" aria-hidden="true"></div>
-          <div className="hero-copy">
+          <div className="hero-copy" data-reveal>
             <p className="eyebrow"><span></span> Available for opportunities</p>
             <h1>Turning complex data into <em>clear decisions.</em></h1>
             <p className="hero-lede">
@@ -98,9 +157,9 @@ function App() {
               <a className="text-button" href="mailto:Nnannadivinechibueze1@outlook.com">Get in touch</a>
             </div>
           </div>
-          <div className="hero-panel" aria-label="Professional overview">
+          <div className="hero-panel" aria-label="Professional overview" data-reveal>
             <div className="panel-top">
-              <span>PROFILE / 2026</span>
+              <span>PROFILE / {new Date().getFullYear()}</span>
               <span className="status-dot">Open to work</span>
             </div>
             <div className="profile-mark">
@@ -124,7 +183,7 @@ function App() {
           </div>
         </section>
 
-        <section className="about section" id="about">
+        <section className="about section" id="about" data-reveal>
           <div>
             <p className="section-label">01 / About</p>
           </div>
@@ -137,7 +196,7 @@ function App() {
           </div>
         </section>
 
-        <section className="work section" id="work">
+        <section className="work section" id="work" data-reveal>
           <div className="section-heading">
             <div>
               <p className="section-label">02 / Latest public projects</p>
@@ -161,14 +220,11 @@ function App() {
               Synced with GitHub at {refreshedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
             </p>
           )}
+          {projectsState === 'stale' && (
+            <p className="project-updated" role="status">GitHub is temporarily unavailable; showing the latest saved project details.</p>
+          )}
           <div className="project-list" aria-live="polite" aria-busy={projectsState === 'loading'}>
             {projectsState === 'loading' && <p className="project-message">Loading your latest projects from GitHub…</p>}
-            {projectsState === 'error' && (
-              <div className="project-message">
-                <p>Couldn&apos;t load projects from GitHub. Check your connection and try again.</p>
-                <button className="retry-button" onClick={() => loadProjects()}>Try again</button>
-              </div>
-            )}
             {projectsState === 'empty' && (
               <p className="project-message">No public projects found yet. New public repositories will appear here automatically.</p>
             )}
@@ -194,9 +250,27 @@ function App() {
           </div>
         </section>
 
-        <section className="skills section" id="skills">
+        <section className="milestones section" id="background" data-reveal>
           <div>
-            <p className="section-label">03 / Capabilities</p>
+            <p className="section-label">03 / Background</p>
+          </div>
+          <div>
+            <h2>Training & <span>milestones.</span></h2>
+            <div className="milestone-list">
+              {milestones.map(([title, detail], index) => (
+                <article key={title}>
+                  <span>{String(index + 1).padStart(2, '0')}</span>
+                  <h3>{title}</h3>
+                  <p>{detail}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="skills section" id="skills" data-reveal>
+          <div>
+            <p className="section-label">04 / Capabilities</p>
           </div>
           <div className="skills-content">
             <h2>Tools for the full <span>data-to-decision path.</span></h2>
@@ -212,8 +286,8 @@ function App() {
           </div>
         </section>
 
-        <section className="contact section" id="contact">
-          <p className="section-label">04 / Contact</p>
+        <section className="contact section" id="contact" data-reveal>
+          <p className="section-label">05 / Contact</p>
           <div className="contact-inner">
             <p>Have an opportunity or idea?</p>
             <h2>Let&apos;s build something <span>useful.</span></h2>
