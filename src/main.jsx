@@ -1,33 +1,9 @@
-import React from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 
-const projects = [
-  {
-    number: '01',
-    title: 'Primeor Solutions Analytics',
-    category: 'Data analytics',
-    description: 'An end-to-end Excel, SQL Server and Power BI internship project turning raw operational data into clear business reporting.',
-    stack: ['Excel', 'SQL Server', 'Power BI'],
-    link: 'https://github.com/NnannaDivine/Primeor-Solutions-Internship-Project',
-  },
-  {
-    number: '02',
-    title: 'Retail Sales Analysis',
-    category: 'Business intelligence',
-    description: 'A portfolio-ready sales analysis project focused on structured exploration, useful metrics and decision-support insights.',
-    stack: ['Python', 'Pandas', 'Power BI'],
-    link: 'https://github.com/NnannaDivine/Retail-Sales-Analysis',
-  },
-  {
-    number: '03',
-    title: 'Market Basket Analysis',
-    category: 'Machine learning',
-    description: 'A Python and Streamlit application for discovering product relationships and visualizing market basket patterns.',
-    stack: ['Python', 'Streamlit', 'ML'],
-    link: 'https://github.com/NnannaDivine/Market-Basket-Analysis',
-  },
-]
+const GITHUB_USERNAME = 'NnannaDivine'
+const PORTFOLIO_REPOSITORY = 'Professional-Portfolio'
 
 const skills = [
   ['Data & BI', 'Python, SQL, Excel, Power BI, Pandas, NumPy'],
@@ -44,7 +20,50 @@ function ArrowIcon() {
   )
 }
 
+function formatDate(date) {
+  return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(date))
+}
+
 function App() {
+  const [projects, setProjects] = useState([])
+  const [projectsState, setProjectsState] = useState('loading')
+  const [refreshedAt, setRefreshedAt] = useState(null)
+
+  const loadProjects = useCallback(async (signal) => {
+    setProjectsState('loading')
+
+    try {
+      const response = await fetch(
+        `https://api.github.com/users/${GITHUB_USERNAME}/repos?type=owner&sort=updated&per_page=100`,
+        { headers: { Accept: 'application/vnd.github+json' }, signal },
+      )
+
+      if (!response.ok) {
+        throw new Error(`GitHub returned ${response.status}`)
+      }
+
+      const repositories = await response.json()
+      const latestProjects = repositories
+        .filter((repository) => !repository.fork && !repository.archived && repository.name !== PORTFOLIO_REPOSITORY)
+        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+        .slice(0, 6)
+
+      setProjects(latestProjects)
+      setRefreshedAt(new Date())
+      setProjectsState(latestProjects.length ? 'ready' : 'empty')
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        setProjectsState('error')
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    loadProjects(controller.signal)
+    return () => controller.abort()
+  }, [loadProjects])
+
   return (
     <>
       <header className="nav-wrap">
@@ -121,28 +140,57 @@ function App() {
         <section className="work section" id="work">
           <div className="section-heading">
             <div>
-              <p className="section-label">02 / Selected work</p>
+              <p className="section-label">02 / Latest public projects</p>
               <h2>Projects with purpose.</h2>
             </div>
-            <a className="outline-button" href="https://github.com/NnannaDivine" target="_blank" rel="noreferrer">
-              View GitHub <ArrowIcon />
-            </a>
-          </div>
-          <div className="project-list">
-            {projects.map((project) => (
-              <a className="project" href={project.link} target="_blank" rel="noreferrer" key={project.title}>
-                <span className="project-number">{project.number}</span>
-                <div className="project-main">
-                  <p>{project.category}</p>
-                  <h3>{project.title}</h3>
-                  <span className="project-description">{project.description}</span>
-                  <div className="tags">
-                    {project.stack.map((item) => <span key={item}>{item}</span>)}
-                  </div>
-                </div>
-                <span className="project-arrow"><ArrowIcon /></span>
+            <div className="project-controls">
+              <button
+                className="outline-button refresh-button"
+                onClick={() => loadProjects()}
+                disabled={projectsState === 'loading'}
+              >
+                {projectsState === 'loading' ? 'Updating…' : 'Refresh projects'}
+              </button>
+              <a className="outline-button github-button" href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer">
+                View GitHub <ArrowIcon />
               </a>
-            ))}
+            </div>
+          </div>
+          {refreshedAt && (
+            <p className="project-updated" aria-live="polite">
+              Synced with GitHub at {refreshedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
+            </p>
+          )}
+          <div className="project-list" aria-live="polite" aria-busy={projectsState === 'loading'}>
+            {projectsState === 'loading' && <p className="project-message">Loading your latest projects from GitHub…</p>}
+            {projectsState === 'error' && (
+              <div className="project-message">
+                <p>Couldn&apos;t load projects from GitHub. Check your connection and try again.</p>
+                <button className="retry-button" onClick={() => loadProjects()}>Try again</button>
+              </div>
+            )}
+            {projectsState === 'empty' && (
+              <p className="project-message">No public projects found yet. New public repositories will appear here automatically.</p>
+            )}
+            {projectsState === 'ready' && projects.map((project, index) => {
+              const tags = [...new Set([project.language, ...(project.topics || [])].filter(Boolean))].slice(0, 3)
+              return (
+                <a className="project" href={project.html_url} target="_blank" rel="noreferrer" key={project.id}>
+                  <span className="project-number">{String(index + 1).padStart(2, '0')}</span>
+                  <div className="project-main">
+                    <p>{project.language || 'GitHub project'} <span className="project-date">· Updated {formatDate(project.updated_at)}</span></p>
+                    <h3>{project.name.replaceAll('-', ' ')}</h3>
+                    <span className="project-description">{project.description || 'A public project by Nnanna Divine. Visit the repository for details.'}</span>
+                    <div className="tags">
+                      {tags.length
+                        ? tags.map((tag) => <span key={tag}>{tag}</span>)
+                        : <span>Open source</span>}
+                    </div>
+                  </div>
+                  <span className="project-arrow"><ArrowIcon /></span>
+                </a>
+              )
+            })}
           </div>
         </section>
 
@@ -178,7 +226,7 @@ function App() {
 
       <footer>
         <a className="brand footer-brand" href="#top"><span>ND</span></a>
-        <p>© 2026 Nnanna Divine</p>
+        <p>© {new Date().getFullYear()} Nnanna Divine</p>
         <div>
           <a href="https://github.com/NnannaDivine" target="_blank" rel="noreferrer">GitHub</a>
           <a href="https://www.linkedin.com/in/divinennanna-ai" target="_blank" rel="noreferrer">LinkedIn</a>

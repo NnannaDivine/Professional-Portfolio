@@ -200,8 +200,30 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .work { padding: 105px 0 130px; border-top: 1px solid var(--line); }
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 52px; }
 .section-heading .section-label { margin-bottom: 18px; }
-.outline-button { background: transparent; border: 1px solid var(--line); height: 48px; }
+.outline-button {
+  background: transparent;
+  border: 1px solid var(--line);
+  height: 48px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+.outline-button:disabled { cursor: wait; opacity: .6; }
+.project-controls { display: flex; align-items: center; gap: 10px; }
+.project-updated { margin: -35px 0 18px; color: #7c8795; font-size: 12px; text-align: right; }
 .project-list { border-top: 1px solid var(--line); }
+.project-message { padding: 28px 18px; color: #697586; line-height: 1.6; }
+.project-message p { margin: 0; }
+.retry-button {
+  border: 0;
+  border-bottom: 1px solid #8792a0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  margin-top: 12px;
+  padding: 0 0 4px;
+}
 .project {
   min-height: 230px;
   display: grid;
@@ -215,6 +237,7 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
 .project:hover { background: var(--white); padding-left: 28px; }
 .project-number { align-self: start; margin-top: 12px; color: #9aa3af; font-size: 12px; }
 .project-main > p { color: #778397; text-transform: uppercase; letter-spacing: 1.2px; font-size: 10px; margin: 0 0 10px; }
+.project-date { color: #929ba7; letter-spacing: 0; text-transform: none; }
 .project h3 { font-family: 'Manrope', sans-serif; font-size: 32px; letter-spacing: -1.5px; margin: 0 0 12px; }
 .project-description { display: block; max-width: 650px; color: #697586; line-height: 1.6; }
 .tags { display: flex; gap: 8px; margin-top: 18px; }
@@ -302,7 +325,10 @@ footer div a:hover { color: var(--white); }
   .about-columns { grid-template-columns: 1fr; gap: 18px; }
   .work { padding: 82px 0 100px; }
   .section-heading { align-items: flex-start; }
-  .outline-button { display: none; }
+  .github-button { display: none; }
+  .project-controls { margin-left: 12px; }
+  .refresh-button { height: 42px; padding: 0 12px; font-size: 12px; white-space: nowrap; }
+  .project-updated { margin: -32px 0 18px; text-align: left; }
   .project { grid-template-columns: 34px 1fr 42px; gap: 8px; padding: 24px 4px; }
   .project:hover { padding-left: 4px; }
   .project h3 { font-size: 24px; }

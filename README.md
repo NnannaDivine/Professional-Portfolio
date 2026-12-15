@@ -2,6 +2,8 @@
 
 A responsive portfolio for Nnanna Divine, focused on data analytics, machine learning, and backend engineering.
 
+The projects section reads the latest public, non-fork GitHub repositories from the GitHub API whenever a visitor opens the site. Publish or update a public repository to refresh the portfolio automatically; repository descriptions and topics are used as project details.
+
 ## Run locally
 
 ```bash
