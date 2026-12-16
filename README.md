@@ -2,7 +2,7 @@
 
 A responsive portfolio for Nnanna Divine, focused on data analytics, machine learning, and backend engineering.
 
-The projects section reads the latest public, non-fork GitHub repositories from the GitHub API whenever a visitor opens the site. Publish or update a public repository to refresh the portfolio automatically; repository descriptions and topics are used as project details.
+The selected projects are maintained as static portfolio content in `src/main.jsx`. The site does not call the GitHub API at runtime, so projects load immediately without API rate limits or network failures. Update the project list there when you want to feature different work.
 
 The site is hosted at [nnannadivine.github.io/Professional-Portfolio](https://nnannadivine.github.io/Professional-Portfolio/). The GitHub Actions workflow builds changes pushed to `main` and publishes them to the `gh-pages` branch.
 

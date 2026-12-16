@@ -1,35 +1,31 @@
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './styles.css'
 
 const GITHUB_USERNAME = 'NnannaDivine'
-const PORTFOLIO_REPOSITORY = 'Professional-Portfolio'
-const FALLBACK_PROJECTS = [
+const projects = [
   {
     id: 'primeor-solutions',
     name: 'Primeor-Solutions-Internship-Project',
     description: 'An end-to-end data analytics project using Excel, SQL Server and Power BI.',
-    language: null,
-    topics: [],
-    updated_at: '2026-12-13T22:16:57Z',
+    language: 'Excel · SQL Server · Power BI',
+    topics: ['Data analytics', 'Business intelligence'],
     html_url: 'https://github.com/NnannaDivine/Primeor-Solutions-Internship-Project',
   },
   {
     id: 'retail-sales-analysis',
     name: 'Retail-Sales-Analysis',
-    description: 'First portfolio-ready project.',
-    language: 'TSQL',
-    topics: [],
-    updated_at: '2026-12-08T08:39:06Z',
+    description: 'Retail sales analysis using SQL Server to explore sales performance and business trends.',
+    language: 'SQL Server',
+    topics: ['Data analysis', 'Retail'],
     html_url: 'https://github.com/NnannaDivine/Retail-Sales-Analysis',
   },
   {
     id: 'market-basket-analysis',
     name: 'Market-Basket-Analysis',
-    description: 'A machine learning project for market basket analysis using Streamlit and Python.',
-    language: 'Jupyter Notebook',
-    topics: [],
-    updated_at: '2026-11-25T14:45:51Z',
+    description: 'A machine learning project exploring product associations with an interactive Streamlit app.',
+    language: 'Python',
+    topics: ['Machine learning', 'Streamlit'],
     html_url: 'https://github.com/NnannaDivine/Market-Basket-Analysis',
   },
 ]
@@ -56,50 +52,8 @@ function ArrowIcon() {
   )
 }
 
-function formatDate(date) {
-  return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(date))
-}
-
 function App() {
-  const [projects, setProjects] = useState([])
-  const [projectsState, setProjectsState] = useState('loading')
-  const [refreshedAt, setRefreshedAt] = useState(null)
-
-  const loadProjects = useCallback(async (signal) => {
-    setProjectsState('loading')
-
-    try {
-      const response = await fetch(
-        `https://api.github.com/users/${GITHUB_USERNAME}/repos?type=owner&sort=updated&per_page=100`,
-        { headers: { Accept: 'application/vnd.github+json' }, signal },
-      )
-
-      if (!response.ok) {
-        throw new Error(`GitHub returned ${response.status}`)
-      }
-
-      const repositories = await response.json()
-      const latestProjects = repositories
-        .filter((repository) => !repository.fork && !repository.archived && repository.name !== PORTFOLIO_REPOSITORY)
-        .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
-        .slice(0, 6)
-
-      setProjects(latestProjects)
-      setRefreshedAt(new Date())
-      setProjectsState(latestProjects.length ? 'ready' : 'empty')
-    } catch (error) {
-      if (error.name !== 'AbortError') {
-        setProjects(FALLBACK_PROJECTS)
-        setProjectsState('stale')
-      }
-    }
-  }, [])
-
-  useEffect(() => {
-    const controller = new AbortController()
-    loadProjects(controller.signal)
-    return () => controller.abort()
-  }, [loadProjects])
+  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     if (!('IntersectionObserver' in window)) return undefined
@@ -129,15 +83,21 @@ function App() {
           <a className="brand" href="#top" aria-label="Nnanna Divine home">
             <span>ND</span>
           </a>
-          <button className="menu-button" aria-label="Open navigation" onClick={() => document.querySelector('.nav-links')?.classList.toggle('open')}>
+          <button
+            className="menu-button"
+            aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
+            aria-expanded={menuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
             <span></span><span></span>
           </button>
-          <div className="nav-links">
-            <a href="#about">About</a>
-            <a href="#work">Work</a>
-            <a href="#background">Background</a>
-            <a href="#skills">Skills</a>
-            <a href="#contact">Contact</a>
+          <div className={`nav-links${menuOpen ? ' open' : ''}`} id="primary-navigation">
+            <a href="#about" onClick={() => setMenuOpen(false)}>About</a>
+            <a href="#work" onClick={() => setMenuOpen(false)}>Work</a>
+            <a href="#background" onClick={() => setMenuOpen(false)}>Background</a>
+            <a href="#skills" onClick={() => setMenuOpen(false)}>Skills</a>
+            <a href="#contact" onClick={() => setMenuOpen(false)}>Contact</a>
           </div>
           <a className="nav-cta" href="#contact">Let&apos;s talk <ArrowIcon /></a>
         </nav>
@@ -199,44 +159,25 @@ function App() {
         <section className="work section" id="work" data-reveal>
           <div className="section-heading">
             <div>
-              <p className="section-label">02 / Latest public projects</p>
+              <p className="section-label">02 / Selected work</p>
               <h2>Projects with purpose.</h2>
             </div>
             <div className="project-controls">
-              <button
-                className="outline-button refresh-button"
-                onClick={() => loadProjects()}
-                disabled={projectsState === 'loading'}
-              >
-                {projectsState === 'loading' ? 'Updating…' : 'Refresh projects'}
-              </button>
               <a className="outline-button github-button" href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer">
                 View GitHub <ArrowIcon />
               </a>
             </div>
           </div>
-          {refreshedAt && (
-            <p className="project-updated" aria-live="polite">
-              Synced with GitHub at {refreshedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
-            </p>
-          )}
-          {projectsState === 'stale' && (
-            <p className="project-updated" role="status">GitHub is temporarily unavailable; showing the latest saved project details.</p>
-          )}
-          <div className="project-list" aria-live="polite" aria-busy={projectsState === 'loading'}>
-            {projectsState === 'loading' && <p className="project-message">Loading your latest projects from GitHub…</p>}
-            {projectsState === 'empty' && (
-              <p className="project-message">No public projects found yet. New public repositories will appear here automatically.</p>
-            )}
-            {projectsState === 'ready' && projects.map((project, index) => {
+          <div className="project-list">
+            {projects.map((project, index) => {
               const tags = [...new Set([project.language, ...(project.topics || [])].filter(Boolean))].slice(0, 3)
               return (
                 <a className="project" href={project.html_url} target="_blank" rel="noreferrer" key={project.id}>
                   <span className="project-number">{String(index + 1).padStart(2, '0')}</span>
                   <div className="project-main">
-                    <p>{project.language || 'GitHub project'} <span className="project-date">· Updated {formatDate(project.updated_at)}</span></p>
+                    <p>{project.language}</p>
                     <h3>{project.name.replaceAll('-', ' ')}</h3>
-                    <span className="project-description">{project.description || 'A public project by Nnanna Divine. Visit the repository for details.'}</span>
+                    <span className="project-description">{project.description}</span>
                     <div className="tags">
                       {tags.length
                         ? tags.map((tag) => <span key={tag}>{tag}</span>)
