@@ -60,13 +60,17 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   letter-spacing: -1px;
 }
 .brand span { transform: translateY(-1px); }
-.nav-links { display: flex; align-items: center; gap: 30px; }
+.nav-links { display: flex; align-items: center; gap: 24px; }
 .nav-links a {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: var(--secondary);
   font-size: 13px;
   padding: 10px 0;
 }
+.nav-links a svg { width: 15px; height: 15px; flex: 0 0 auto; color: var(--secondary); }
 .nav-links a::after {
   content: '';
   height: 1px;
@@ -80,10 +84,11 @@ svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width:
   transition: transform .2s ease;
 }
 .nav-links a:hover, .nav-links a.active { color: var(--text); }
+.nav-links a:hover svg, .nav-links a.active svg { color: var(--cyan); }
 .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
-.nav-cta { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
-.nav-cta svg { width: 15px; color: var(--cyan); }
-.menu-button, .mobile-cv-link { display: none; }
+.nav-cta { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 600; }
+.nav-cta svg { width: 15px; height: 15px; color: var(--cyan); }
+.menu-button, .nav-links .mobile-cv-link { display: none; }
 
 .hero {
   min-height: 620px;
@@ -355,7 +360,7 @@ footer div a:hover { color: var(--cyan); }
 }
 
 @media (max-width: 900px) {
-  .nav-links { gap: 18px; }
+  .nav-links { gap: 15px; }
   .hero { grid-template-columns: 1fr minmax(280px, .8fr); gap: 30px; min-height: 570px; }
   .hero-panel { min-height: 340px; }
   .profile-mark { height: 195px; }
@@ -397,7 +402,7 @@ footer div a:hover { color: var(--cyan); }
   }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 9px 0; }
-  .mobile-cv-link { display: block !important; color: var(--cyan) !important; }
+  .mobile-cv-link { display: flex !important; align-items: center; gap: 7px; color: var(--cyan) !important; }
   .hero { min-height: auto; grid-template-columns: 1fr; padding: 64px 24px 70px; }
   .hero-panel { display: none; }
   .hero h1 { max-width: 600px; font-size: clamp(46px, 13vw, 64px); }

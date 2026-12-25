@@ -88,6 +88,29 @@ function ArrowIcon() {
   )
 }
 
+function NavIcon({ name }) {
+  const shared = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true }
+
+  switch (name) {
+    case 'top':
+      return <svg viewBox="0 0 24 24" {...shared}><path d="m3 11 9-7 9 7M5.5 10v10h5v-6h3v6h5V10" /></svg>
+    case 'about':
+      return <svg viewBox="0 0 24 24" {...shared}><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0M19 5.5h2.5M20.25 4.25v2.5" /></svg>
+    case 'work':
+      return <svg viewBox="0 0 24 24" {...shared}><rect x="3.5" y="7" width="17" height="13" rx="2" /><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3.5 12h17M10 12v2h4v-2" /></svg>
+    case 'career':
+      return <svg viewBox="0 0 24 24" {...shared}><path d="M4 19.5h16M6.5 16l4-4 3 2 5-6" /><path d="M15.5 8H19v3.5" /><circle cx="6.5" cy="16" r=".7" fill="currentColor" /><circle cx="10.5" cy="12" r=".7" fill="currentColor" /></svg>
+    case 'skills':
+      return <svg viewBox="0 0 24 24" {...shared}><circle cx="12" cy="5" r="2" /><circle cx="6" cy="17.5" r="2" /><circle cx="18" cy="17.5" r="2" /><path d="m11 7-4 8.5m6-8.5 4 8.5M8 17.5h8" /></svg>
+    case 'contact':
+      return <svg viewBox="0 0 24 24" {...shared}><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4.5 7 7.5 6 7.5-6" /></svg>
+    case 'cv':
+      return <svg viewBox="0 0 24 24" {...shared}><path d="M7 3.5h7l4 4V14M7 3.5v17h6M14 3.5v4h4M10 11h5M10 14h3" /><path d="M17 15v6m-2.5-2.5L17 21l2.5-2.5" /></svg>
+    default:
+      return null
+  }
+}
+
 function SkillIcon({ type }) {
   const shared = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
 
@@ -132,7 +155,7 @@ function App() {
   const [projectsState, setProjectsState] = useState('loading')
   const [refreshedAt, setRefreshedAt] = useState(null)
   const [menuOpen, setMenuOpen] = useState(false)
-  const [activeSection, setActiveSection] = useState('about')
+  const [activeSection, setActiveSection] = useState('top')
 
   const loadProjects = useCallback(async (signal) => {
     setProjectsState('loading')
@@ -208,17 +231,21 @@ function App() {
           </button>
           <div className={`nav-links${menuOpen ? ' open' : ''}`}>
             {[
+              ['top', 'Home'],
               ['about', 'About'],
               ['work', 'Work'],
               ['career', 'Career focus'],
               ['skills', 'Skills'],
               ['contact', 'Contact'],
             ].map(([id, label]) => (
-              <a href={`#${id}`} key={id} className={activeSection === id ? 'active' : ''} aria-current={activeSection === id ? 'location' : undefined} onClick={closeMenu}>{label}</a>
+              <a href={`#${id}`} key={id} className={activeSection === id ? 'active' : ''} aria-current={activeSection === id ? 'location' : undefined} onClick={closeMenu}>
+                <NavIcon name={id} />
+                <span>{label}</span>
+              </a>
             ))}
-            <a className="mobile-cv-link" href={CV_VIEW_URL} onClick={closeMenu}>View CV</a>
+            <a className="mobile-cv-link" href={CV_VIEW_URL} onClick={closeMenu}><NavIcon name="cv" /><span>View CV</span></a>
           </div>
-          <a className="nav-cta" href={CV_URL} download="Nnanna-Divine-CV.pdf">Download CV <ArrowIcon /></a>
+          <a className="nav-cta" href={CV_URL} download="Nnanna-Divine-CV.pdf"><NavIcon name="cv" /><span>Download CV</span><ArrowIcon /></a>
         </nav>
       </header>
 
