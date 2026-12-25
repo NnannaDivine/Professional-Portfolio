@@ -28,7 +28,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --orphan deploy-pages
-          git rm -r -f -- .
+          git clean -fd
           cp -a dist/. .
           git add -A
           git commit -m "Deploy portfolio from ${GITHUB_SHA}"
