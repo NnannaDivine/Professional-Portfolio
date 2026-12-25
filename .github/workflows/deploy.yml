@@ -25,11 +25,13 @@ jobs:
       - run: npm run build
       - name: Publish to GitHub Pages branch
         run: |
+          mkdir -p "$RUNNER_TEMP/portfolio-site"
+          cp -a dist/. "$RUNNER_TEMP/portfolio-site/"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch --orphan deploy-pages
           git clean -fd
-          cp -a dist/. .
+          cp -a "$RUNNER_TEMP/portfolio-site/." .
           git add -A
           git commit -m "Deploy portfolio from ${GITHUB_SHA}"
           git push --force origin HEAD:gh-pages
