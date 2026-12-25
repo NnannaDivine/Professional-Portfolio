@@ -4,48 +4,80 @@ import './styles.css'
 
 const GITHUB_USERNAME = 'NnannaDivine'
 const PORTFOLIO_REPOSITORY = 'Professional-Portfolio'
-const FALLBACK_PROJECTS = [
+const LINKEDIN_URL = 'https://www.linkedin.com/in/divinennanna-ai'
+const CV_URL = `${import.meta.env.BASE_URL}resume.pdf`
+const CV_VIEW_URL = `${import.meta.env.BASE_URL}resume.html`
+
+const FEATURED_PROJECTS = [
   {
-    id: 'primeor-solutions',
-    name: 'Primeor-Solutions-Internship-Project',
-    description: 'An end-to-end data analytics project using Excel, SQL Server and Power BI.',
-    language: null,
-    topics: [],
-    updated_at: '2026-12-13T22:16:57Z',
+    id: 'Primeor-Solutions-Internship-Project',
+    name: 'Primeor Solutions',
+    description: 'An end-to-end analytics project using Excel for preparation, SQL Server for querying, and Power BI for reporting and dashboarding.',
+    language: 'Power BI',
+    topics: ['Excel', 'SQL Server'],
     html_url: 'https://github.com/NnannaDivine/Primeor-Solutions-Internship-Project',
   },
   {
-    id: 'retail-sales-analysis',
-    name: 'Retail-Sales-Analysis',
-    description: 'First portfolio-ready project.',
-    language: 'TSQL',
-    topics: [],
-    updated_at: '2026-12-08T08:39:06Z',
+    id: 'Retail-Sales-Analysis',
+    name: 'Retail Sales Analysis',
+    description: 'A SQL case study exploring retail operations and sales data with queries and a supporting business analysis report.',
+    language: 'SQL',
+    topics: ['T-SQL', 'Retail Analytics'],
     html_url: 'https://github.com/NnannaDivine/Retail-Sales-Analysis',
   },
   {
-    id: 'market-basket-analysis',
-    name: 'Market-Basket-Analysis',
-    description: 'A machine learning project for market basket analysis using Streamlit and Python.',
-    language: 'Jupyter Notebook',
-    topics: [],
-    updated_at: '2026-11-25T14:45:51Z',
+    id: 'Market-Basket-Analysis',
+    name: 'Market Basket Analysis',
+    description: 'A Python recommendation workflow that trains Apriori association rules and serves product-pairing insights through a FastAPI service and Streamlit dashboard.',
+    language: 'Python',
+    topics: ['Pandas', 'Streamlit'],
     html_url: 'https://github.com/NnannaDivine/Market-Basket-Analysis',
   },
 ]
 
-const skills = [
-  ['Data & BI', 'Python, SQL, Excel, Power BI, Pandas, NumPy'],
-  ['Machine Learning', 'Scikit-learn, PyTorch, TensorFlow, MLflow'],
-  ['Backend & Apps', 'FastAPI, Streamlit, HTML, CSS, JavaScript'],
-  ['Workflow', 'Git, Linux, VS Code, SQL Server, Google Colab'],
+const SKILL_GROUPS = [
+  {
+    title: 'Data & BI',
+    skills: [
+      ['Python', 'python'],
+      ['SQL', 'database'],
+      ['SQL Server', 'server'],
+      ['Excel', 'spreadsheet'],
+      ['Power BI', 'chart'],
+      ['Pandas', 'table'],
+      ['NumPy', 'matrix'],
+    ],
+  },
+  {
+    title: 'Machine Learning',
+    skills: [
+      ['Scikit-learn', 'nodes'],
+      ['PyTorch', 'flame'],
+      ['TensorFlow', 'network'],
+      ['MLflow', 'flow'],
+    ],
+  },
+  {
+    title: 'Backend & Web',
+    skills: [
+      ['FastAPI', 'code'],
+      ['Streamlit', 'window'],
+    ],
+  },
+  {
+    title: 'Tooling',
+    skills: [
+      ['Git', 'branch'],
+      ['Linux', 'terminal'],
+    ],
+  },
 ]
 
-const milestones = [
-  ['3 Million Technical Talent (3MTT)', 'Fellow · 2026'],
-  ['RAD5 Tech Hub', 'Data Analytics Training · 2026'],
-  ['freeCodeCamp', 'Python Certification · 5 projects completed'],
-  ['Analytics & ML Internships', 'Healthcare BI reporting and ML workflows'],
+const MILESTONES = [
+  ['3MTT Fellowship', 'Fellow · 2026'],
+  ['RAD5 Tech Hub', 'Data analytics training · In progress'],
+  ['freeCodeCamp', 'Python certification · 5 projects completed'],
+  ['Abia State Leadership Academy', 'ASLA Certified Leader'],
 ]
 
 function ArrowIcon() {
@@ -56,14 +88,51 @@ function ArrowIcon() {
   )
 }
 
+function SkillIcon({ type }) {
+  const shared = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' }
+
+  switch (type) {
+    case 'python':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><path d="M16 4c-6 0-6 3-6 6v3h8v2H8c-3 0-5 2-5 6s2 6 5 6h3v-4c0-3 2-5 5-5h7c2 0 4-2 4-4v-4c0-4-3-6-11-6Z" /><path d="M11 4v5m10 14v5" /><circle cx="13" cy="8" r=".7" fill="currentColor" /><circle cx="20" cy="25" r=".7" fill="currentColor" /></svg>
+    case 'database':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><ellipse cx="16" cy="7" rx="10" ry="4" /><path d="M6 7v17c0 2 4 4 10 4s10-2 10-4V7M6 15c0 2 4 4 10 4s10-2 10-4" /></svg>
+    case 'server':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><rect x="5" y="5" width="22" height="9" rx="2" /><rect x="5" y="18" width="22" height="9" rx="2" /><path d="M9 9.5h.1M9 22.5h.1M14 9.5h9M14 22.5h9" /></svg>
+    case 'spreadsheet':
+    case 'table':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><rect x="5" y="5" width="22" height="22" rx="2" /><path d="M5 12h22M5 19h22M13 5v22M20 5v22" /></svg>
+    case 'chart':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><path d="M5 27V5m0 22h23M10 22v-6h5v6m3 0V9h5v13m3 0v-9h2" /></svg>
+    case 'matrix':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><path d="M11 5H7v22h4M21 5h4v22h-4M14 11h4m-4 5h4m-4 5h4" /><circle cx="16" cy="7" r="1" fill="currentColor" /><circle cx="16" cy="25" r="1" fill="currentColor" /></svg>
+    case 'nodes':
+    case 'network':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><circle cx="7" cy="16" r="3" /><circle cx="24" cy="8" r="3" /><circle cx="24" cy="24" r="3" /><path d="m10 15 11-6M10 17l11 6" /></svg>
+    case 'flame':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><path d="M17 4c2 6-4 7-2 12 1-2 3-3 5-4 4 5 6 8 4 13-2 5-7 6-12 4-5-2-7-8-4-13 1-2 3-4 5-6 0 4 1 5 2 6 2-4 0-8 2-12Z" /></svg>
+    case 'flow':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><path d="M6 24h6l4-8h5l5-8" /><circle cx="6" cy="24" r="2" /><circle cx="16" cy="16" r="2" /><circle cx="26" cy="8" r="2" /><path d="M6 7v8h6" /></svg>
+    case 'code':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><path d="m11 9-7 7 7 7m10-14 7 7-7 7m-3-19-4 24" /></svg>
+    case 'window':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><rect x="4" y="6" width="24" height="20" rx="2" /><path d="M4 11h24M9 8.5h.1m3 0h.1M10 16l-3 2 3 2m4 0h7" /></svg>
+    case 'branch':
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><circle cx="8" cy="7" r="3" /><circle cx="8" cy="25" r="3" /><circle cx="24" cy="7" r="3" /><path d="M8 10v12m3-6h5a8 8 0 0 0 8-8" /></svg>
+    default:
+      return <svg viewBox="0 0 32 32" aria-hidden="true" {...shared}><rect x="4" y="6" width="24" height="20" rx="2" /><path d="m9 13 4 3-4 3m7 0h7" /></svg>
+  }
+}
+
 function formatDate(date) {
   return new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' }).format(new Date(date))
 }
 
 function App() {
-  const [projects, setProjects] = useState([])
+  const [projects, setProjects] = useState(FEATURED_PROJECTS)
   const [projectsState, setProjectsState] = useState('loading')
   const [refreshedAt, setRefreshedAt] = useState(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('about')
 
   const loadProjects = useCallback(async (signal) => {
     setProjectsState('loading')
@@ -74,22 +143,20 @@ function App() {
         { headers: { Accept: 'application/vnd.github+json' }, signal },
       )
 
-      if (!response.ok) {
-        throw new Error(`GitHub returned ${response.status}`)
-      }
-
+      if (!response.ok) throw new Error(`GitHub returned ${response.status}`)
       const repositories = await response.json()
-      const latestProjects = repositories
-        .filter((repository) => !repository.fork && !repository.archived && repository.name !== PORTFOLIO_REPOSITORY)
+      const featuredIds = new Set(FEATURED_PROJECTS.map((project) => project.id.toLowerCase()))
+      const additionalProjects = repositories
+        .filter((repository) => !repository.fork && !repository.archived && repository.name !== PORTFOLIO_REPOSITORY && !featuredIds.has(repository.name.toLowerCase()))
         .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
-        .slice(0, 6)
+        .slice(0, 3)
 
-      setProjects(latestProjects)
+      setProjects([...FEATURED_PROJECTS, ...additionalProjects])
       setRefreshedAt(new Date())
-      setProjectsState(latestProjects.length ? 'ready' : 'empty')
+      setProjectsState('ready')
     } catch (error) {
       if (error.name !== 'AbortError') {
-        setProjects(FALLBACK_PROJECTS)
+        setProjects(FEATURED_PROJECTS)
         setProjectsState('stale')
       }
     }
@@ -105,42 +172,53 @@ function App() {
     if (!('IntersectionObserver' in window)) return undefined
 
     document.body.classList.add('motion-ready')
-    const observer = new IntersectionObserver((entries, currentObserver) => {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible')
-          currentObserver.unobserve(entry.target)
+          observer.unobserve(entry.target)
         }
       })
     }, { threshold: 0.12 })
-    const elements = document.querySelectorAll('[data-reveal]')
-    elements.forEach((element) => observer.observe(element))
+    document.querySelectorAll('[data-reveal]').forEach((element) => revealObserver.observe(element))
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setActiveSection(entry.target.id)
+      })
+    }, { rootMargin: '-25% 0px -65% 0px' })
+    document.querySelectorAll('main section[id]').forEach((section) => sectionObserver.observe(section))
 
     return () => {
-      observer.disconnect()
+      revealObserver.disconnect()
+      sectionObserver.disconnect()
       document.body.classList.remove('motion-ready')
     }
   }, [])
+
+  const closeMenu = () => setMenuOpen(false)
 
   return (
     <>
       <header className="nav-wrap">
         <nav className="nav" aria-label="Main navigation">
-          <a className="brand" href="#top" aria-label="Nnanna Divine home">
-            <span>ND</span>
-          </a>
-          <button className="menu-button" aria-label="Open navigation" onClick={() => document.querySelector('.nav-links')?.classList.toggle('open')}>
+          <a className="brand" href="#top" aria-label="Nnanna Divine home"><span>ND</span></a>
+          <button className="menu-button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
             <span></span><span></span>
           </button>
-          <div className="nav-links">
-            <a href="#about">About</a>
-            <a href="#work">Work</a>
-            <a href="#background">Background</a>
-            <a href="#skills">Skills</a>
-            <a href={`${import.meta.env.BASE_URL}resume.pdf`} download="Nnanna-Divine-CV.pdf">Download CV</a>
-            <a href="#contact">Contact</a>
+          <div className={`nav-links${menuOpen ? ' open' : ''}`}>
+            {[
+              ['about', 'About'],
+              ['work', 'Work'],
+              ['career', 'Career focus'],
+              ['skills', 'Skills'],
+              ['contact', 'Contact'],
+            ].map(([id, label]) => (
+              <a href={`#${id}`} key={id} className={activeSection === id ? 'active' : ''} aria-current={activeSection === id ? 'location' : undefined} onClick={closeMenu}>{label}</a>
+            ))}
+            <a className="mobile-cv-link" href={CV_VIEW_URL} onClick={closeMenu}>View CV</a>
           </div>
-          <a className="nav-cta" href="#contact">Let&apos;s talk <ArrowIcon /></a>
+          <a className="nav-cta" href={CV_URL} download="Nnanna-Divine-CV.pdf">Download CV <ArrowIcon /></a>
         </nav>
       </header>
 
@@ -148,21 +226,20 @@ function App() {
         <section className="hero">
           <div className="hero-grid" aria-hidden="true"></div>
           <div className="hero-copy" data-reveal>
-            <p className="eyebrow"><span></span> Available for opportunities</p>
-            <h1>Turning complex data into <em>clear decisions.</em></h1>
-            <p className="hero-lede">
-              I&apos;m Nnanna Divine—a data analyst, machine learning builder and backend engineer creating practical systems from first principles.
-            </p>
+            <p className="eyebrow"><span></span> Aba, Nigeria <b>/</b> Open to remote</p>
+            <h1>Data that moves ideas <em>into action.</em></h1>
+            <p className="hero-role">Data Analyst <span>·</span> Applied Machine Learning <span>·</span> Python Backend</p>
+            <p className="hero-lede">I turn SQL and Power BI reporting, machine learning pipelines, and lightweight Python apps into clear, useful tools for better decisions.</p>
             <div className="hero-actions">
-              <a className="primary-button" href="#work">Explore my work <ArrowIcon /></a>
-              <a className="text-button" href={`${import.meta.env.BASE_URL}resume.pdf`} download="Nnanna-Divine-CV.pdf">Download my CV ↓</a>
-              <a className="text-button" href="mailto:Nnannadivinechibueze1@outlook.com">Get in touch</a>
+              <a className="primary-button" href="#work">Explore selected work <ArrowIcon /></a>
+              <a className="text-button" href={CV_URL} download="Nnanna-Divine-CV.pdf">Download CV ↓</a>
+              <a className="text-button" href={CV_VIEW_URL}>View printable CV</a>
             </div>
           </div>
           <div className="hero-panel" aria-label="Professional overview" data-reveal>
             <div className="panel-top">
-              <span>PROFILE / {new Date().getFullYear()}</span>
-              <span className="status-dot">Open to work</span>
+              <span>DATA / MODELS / SOFTWARE</span>
+              <span className="status-dot">Available</span>
             </div>
             <div className="profile-mark">
               <div className="orbit orbit-one"></div>
@@ -170,80 +247,50 @@ function App() {
               <div className="profile-core">ND</div>
             </div>
             <div className="panel-stats">
-              <div><strong>3+</strong><span>Core domains</span></div>
-              <div><strong>ML</strong><span>Data to decisions</span></div>
+              <div><strong>SQL</strong><span>Insights & reporting</span></div>
+              <div><strong>ML</strong><span>Practical pipelines</span></div>
             </div>
           </div>
         </section>
 
         <section className="ticker" aria-label="Areas of expertise">
-          <div>
-            <span>Data Analytics</span><i></i>
-            <span>Machine Learning</span><i></i>
-            <span>Backend Engineering</span><i></i>
-            <span>Power BI</span><i></i>
-          </div>
+          <div><span>Data & BI</span><i></i><span>Machine Learning</span><i></i><span>Python Backend</span><i></i><span>Applied Analytics</span></div>
         </section>
 
         <section className="about section" id="about" data-reveal>
-          <div>
-            <p className="section-label">01 / About</p>
-          </div>
+          <div><p className="section-label">01 / Profile</p></div>
           <div className="about-copy">
-            <h2>Building at the intersection of <span>data, models and software.</span></h2>
+            <h2>Engineering a clearer path from <span>data to decisions.</span></h2>
             <div className="about-columns">
-              <p>I build structured reporting pipelines, predictive models and practical web applications that help people understand information and act on it.</p>
-              <p>Based in Aba, Nigeria, I&apos;m open to remote roles, relocation and collaborations across analytics, machine learning and backend engineering.</p>
+              <p>I build SQL and Power BI reporting, shape data into practical machine learning pipelines, and create FastAPI and Streamlit apps that make analysis easier to use.</p>
+              <p>A 3MTT Fellow with ongoing training at RAD5 Tech Hub, I am based in Aba, Nigeria and open to remote opportunities in analytics, applied ML, and Python backend development.</p>
             </div>
           </div>
         </section>
 
         <section className="work section" id="work" data-reveal>
           <div className="section-heading">
-            <div>
-              <p className="section-label">02 / Latest public projects</p>
-              <h2>Projects with purpose.</h2>
-            </div>
+            <div><p className="section-label">02 / Selected projects</p><h2>Work built to be useful.</h2></div>
             <div className="project-controls">
-              <button
-                className="outline-button refresh-button"
-                onClick={() => loadProjects()}
-                disabled={projectsState === 'loading'}
-              >
-                {projectsState === 'loading' ? 'Updating…' : 'Refresh projects'}
+              <button className="outline-button refresh-button" onClick={() => loadProjects()} disabled={projectsState === 'loading'}>
+                {projectsState === 'loading' ? 'Syncing…' : 'Refresh projects'}
               </button>
-              <a className="outline-button github-button" href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer">
-                View GitHub <ArrowIcon />
-              </a>
+              <a className="outline-button github-button" href={`https://github.com/${GITHUB_USERNAME}`} target="_blank" rel="noreferrer">View GitHub <ArrowIcon /></a>
             </div>
           </div>
-          {refreshedAt && (
-            <p className="project-updated" aria-live="polite">
-              Synced with GitHub at {refreshedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}
-            </p>
-          )}
-          {projectsState === 'stale' && (
-            <p className="project-updated" role="status">GitHub is temporarily unavailable; showing the latest saved project details.</p>
-          )}
+          {refreshedAt && <p className="project-updated" aria-live="polite">Synced with GitHub at {refreshedAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>}
+          {projectsState === 'stale' && <p className="project-updated" role="status">GitHub is temporarily unavailable; showing the saved featured projects.</p>}
           <div className="project-list" aria-live="polite" aria-busy={projectsState === 'loading'}>
-            {projectsState === 'loading' && <p className="project-message">Loading your latest projects from GitHub…</p>}
-            {projectsState === 'empty' && (
-              <p className="project-message">No public projects found yet. New public repositories will appear here automatically.</p>
-            )}
-            {(projectsState === 'ready' || projectsState === 'stale') && projects.map((project, index) => {
+            {projects.map((project, index) => {
               const tags = [...new Set([project.language, ...(project.topics || [])].filter(Boolean))].slice(0, 3)
               return (
                 <a className="project" href={project.html_url} target="_blank" rel="noreferrer" key={project.id}>
                   <span className="project-number">{String(index + 1).padStart(2, '0')}</span>
                   <div className="project-main">
-                    <p>{project.language || 'GitHub project'} <span className="project-date">· Updated {formatDate(project.updated_at)}</span></p>
+                    <p>{project.language || 'Project'} <span className="project-date">{project.updated_at ? `· Updated ${formatDate(project.updated_at)}` : '· Selected project'}</span></p>
                     <h3>{project.name.replaceAll('-', ' ')}</h3>
                     <span className="project-description">{project.description || 'A public project by Nnanna Divine. Visit the repository for details.'}</span>
-                    <div className="tags">
-                      {tags.length
-                        ? tags.map((tag) => <span key={tag}>{tag}</span>)
-                        : <span>Open source</span>}
-                    </div>
+                    <div className="tags">{tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
                   </div>
                   <span className="project-arrow"><ArrowIcon /></span>
                 </a>
@@ -252,60 +299,72 @@ function App() {
           </div>
         </section>
 
-        <section className="milestones section" id="background" data-reveal>
-          <div>
-            <p className="section-label">03 / Background</p>
+        <section className="career-focus section" id="career" data-reveal>
+          <div><p className="section-label">03 / Career focus</p></div>
+          <div className="career-focus-content">
+            <h2>Ready to grow through <span>hands-on work.</span></h2>
+            <div className="career-focus-note">
+              <article>
+                <span className="career-focus-mark" aria-hidden="true">01</span>
+                <div>
+                  <h3>Seeking a first professional opportunity</h3>
+                  <p>Open to entry-level roles in data analytics, applied machine learning, and Python backend development. Selected projects and ongoing training demonstrate my practical work.</p>
+                </div>
+              </article>
+            </div>
           </div>
+        </section>
+
+        <section className="milestones section" id="background" data-reveal>
+          <div><p className="section-label">04 / Training</p></div>
           <div>
-            <h2>Training & <span>milestones.</span></h2>
+            <h2>Learning that <span>keeps moving.</span></h2>
             <div className="milestone-list">
-              {milestones.map(([title, detail], index) => (
-                <article key={title}>
-                  <span>{String(index + 1).padStart(2, '0')}</span>
-                  <h3>{title}</h3>
-                  <p>{detail}</p>
-                </article>
+              {MILESTONES.map(([title, detail], index) => (
+                <article key={title}><span>{String(index + 1).padStart(2, '0')}</span><h3>{title}</h3><p>{detail}</p></article>
               ))}
             </div>
           </div>
         </section>
 
         <section className="skills section" id="skills" data-reveal>
-          <div>
-            <p className="section-label">04 / Capabilities</p>
-          </div>
+          <div><p className="section-label">05 / Stack</p></div>
           <div className="skills-content">
-            <h2>Tools for the full <span>data-to-decision path.</span></h2>
-            <div className="skill-grid">
-              {skills.map(([title, items], index) => (
-                <article key={title}>
-                  <span>0{index + 1}</span>
-                  <h3>{title}</h3>
-                  <p>{items}</p>
-                </article>
+            <h2>A considered toolkit for <span>the full data lifecycle.</span></h2>
+            <div className="skill-groups">
+              {SKILL_GROUPS.map(({ title, skills }) => (
+                <section className="skill-group" key={title} aria-label={title}>
+                  <div className="skill-group-heading"><h3>{title}</h3><span>{String(skills.length).padStart(2, '0')} tools</span></div>
+                  <div className="skill-grid">
+                    {skills.map(([label, icon]) => (
+                      <article className="skill-tile" key={label}>
+                        <SkillIcon type={icon} />
+                        <span>{label}</span>
+                      </article>
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           </div>
         </section>
 
         <section className="contact section" id="contact" data-reveal>
-          <p className="section-label">05 / Contact</p>
+          <p className="section-label">06 / Contact</p>
           <div className="contact-inner">
             <p>Have an opportunity or idea?</p>
-            <h2>Let&apos;s build something <span>useful.</span></h2>
-            <a className="contact-button" href="mailto:Nnannadivinechibueze1@outlook.com">
-              Start a conversation <ArrowIcon />
-            </a>
+            <h2>Let&apos;s make the next step <span>meaningful.</span></h2>
+            <a className="contact-button" href="mailto:Nnannadivinechibueze1@outlook.com">Nnannadivinechibueze1@outlook.com <ArrowIcon /></a>
           </div>
         </section>
       </main>
 
       <footer>
         <a className="brand footer-brand" href="#top"><span>ND</span></a>
-        <p>© {new Date().getFullYear()} Nnanna Divine</p>
+        <p>© {new Date().getFullYear()} Nnanna Divine · Aba, Nigeria</p>
         <div>
           <a href="https://github.com/NnannaDivine" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/divinennanna-ai" target="_blank" rel="noreferrer">LinkedIn</a>
+          <a href={LINKEDIN_URL} target="_blank" rel="noreferrer">LinkedIn</a>
           <a href="mailto:Nnannadivinechibueze1@outlook.com">Email</a>
         </div>
       </footer>
@@ -316,5 +375,5 @@ function App() {
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
-  </React.StrictMode>
+  </React.StrictMode>,
 )
