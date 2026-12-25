@@ -137,6 +137,7 @@ function App() {
             <a href="#work">Work</a>
             <a href="#background">Background</a>
             <a href="#skills">Skills</a>
+            <a href={`${import.meta.env.BASE_URL}resume.pdf`} download="Nnanna-Divine-CV.pdf">Download CV</a>
             <a href="#contact">Contact</a>
           </div>
           <a className="nav-cta" href="#contact">Let&apos;s talk <ArrowIcon /></a>
@@ -154,6 +155,7 @@ function App() {
             </p>
             <div className="hero-actions">
               <a className="primary-button" href="#work">Explore my work <ArrowIcon /></a>
+              <a className="text-button" href={`${import.meta.env.BASE_URL}resume.pdf`} download="Nnanna-Divine-CV.pdf">Download my CV ↓</a>
               <a className="text-button" href="mailto:Nnannadivinechibueze1@outlook.com">Get in touch</a>
             </div>
           </div>
@@ -228,7 +230,7 @@ function App() {
             {projectsState === 'empty' && (
               <p className="project-message">No public projects found yet. New public repositories will appear here automatically.</p>
             )}
-            {projectsState === 'ready' && projects.map((project, index) => {
+            {(projectsState === 'ready' || projectsState === 'stale') && projects.map((project, index) => {
               const tags = [...new Set([project.language, ...(project.topics || [])].filter(Boolean))].slice(0, 3)
               return (
                 <a className="project" href={project.html_url} target="_blank" rel="noreferrer" key={project.id}>

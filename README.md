@@ -6,6 +6,12 @@ The projects section reads the latest public, non-fork GitHub repositories from 
 
 The site is hosted at [nnannadivine.github.io/Professional-Portfolio](https://nnannadivine.github.io/Professional-Portfolio/). The GitHub Actions workflow builds changes pushed to `main` and publishes them to the `gh-pages` branch.
 
+The downloadable CV is at `public/resume.pdf`. Its editable HTML source is `resume.html`; after editing the source, regenerate the PDF with Chrome:
+
+```bash
+google-chrome --headless --no-sandbox --disable-gpu --print-to-pdf=public/resume.pdf file://"$PWD/resume.html"
+```
+
 ## Run locally
 
 ```bash
